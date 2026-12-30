@@ -30,7 +30,7 @@ The app interface is currently written in **Bahasa Melayu** with a warm maroon-a
     <tr>
       <th align="center">Orders (Pesanan)</th>
       <th align="center">Menu Catalog</th>
-      <th align="center">Finance &amp; P&amp;L</th>
+      <th align="center">Finance</th>
       <th align="center">Settings &amp; Branding</th>
     </tr>
     <tr>
