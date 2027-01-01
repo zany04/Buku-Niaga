@@ -7,6 +7,8 @@ import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/finance_chart.dart';
+import '../widgets/modal_awal_guide.dart';
+
 
 class FinanceScreen extends StatefulWidget {
   final VoidCallback? onOpenSettings;
@@ -29,6 +31,8 @@ class FinanceScreenState extends State<FinanceScreen> {
   List<String> _availableMonths = [];
   List<Expense> _expenses = [];
   FinanceSummary? _summary;
+  bool _showModalAwalBanner = false;
+
 
   @override
   void initState() {
@@ -54,12 +58,19 @@ class FinanceScreenState extends State<FinanceScreen> {
       DatabaseService.instance.getExpenses(monthKey: activeMonth),
     ]);
 
+    final summary = results[0] as FinanceSummary;
+    final hasModal = summary.initialBudget > 0;
+    final showBanner = await ModalAwalGuide.shouldShowBanner(
+      hasModalAwal: hasModal,
+    );
+
     if (!mounted) return;
     setState(() {
       _availableMonths = safeMonths;
       _selectedMonth = activeMonth;
-      _summary = results[0] as FinanceSummary;
+      _summary = summary;
       _expenses = results[1] as List<Expense>;
+      _showModalAwalBanner = showBanner;
       _isLoading = false;
     });
   }
@@ -204,6 +215,15 @@ class FinanceScreenState extends State<FinanceScreen> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                 children: [
+                  if (_showModalAwalBanner)
+                    ModalAwalGuideBanner(
+                      onTapSetup: _editInitialBudget,
+                      onDismiss: () async {
+                        await ModalAwalGuide.dismissBanner();
+                        if (!mounted) return;
+                        setState(() => _showModalAwalBanner = false);
+                      },
+                    ),
                   _buildBalanceBanner(summary),
                   const SizedBox(height: 14),
                   _buildPeriodFilter(),

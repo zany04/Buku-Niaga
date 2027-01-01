@@ -10,6 +10,7 @@ import 'services/notification_service.dart';
 import 'services/prefs_service.dart';
 import 'theme/app_theme.dart';
 import 'services/business_profile_service.dart';
+import 'widgets/modal_awal_guide.dart';
 
 
 Future<void> main() async {
@@ -63,7 +64,19 @@ class _HomeShellState extends State<HomeShell> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _syncRemindersOnStart();
+      _showModalAwalGuide();
     });
+  }
+
+  Future<void> _showModalAwalGuide() async {
+    final initialBudget = await PrefsService.instance.getInitialBudget();
+    if (!mounted) return;
+
+    await ModalAwalGuide.maybeShow(
+      context: context,
+      hasModalAwal: initialBudget > 0,
+      onSetupNow: () => _onDestinationSelected(2),
+    );
   }
 
   Future<void> _syncRemindersOnStart() async {
